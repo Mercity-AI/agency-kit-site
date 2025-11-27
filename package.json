@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev:content": "velite --watch",
+    "build": "velite build && next build --turbopack",
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

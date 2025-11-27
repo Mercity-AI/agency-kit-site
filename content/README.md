@@ -200,23 +200,47 @@ Velite automatically generates these for every post:
 
 ## Development Commands
 
-```bash
-# Start development server (with hot reload)
-pnpm dev
+### Starting Development (with Hot Reload)
 
-# Build for production
+For the best experience with content hot reloading, run **two terminals**:
+
+**Terminal 1 - Next.js dev server:**
+```bash
+pnpm dev
+```
+
+**Terminal 2 - Velite content watcher:**
+```bash
+pnpm dev:content
+```
+
+This setup ensures that when you edit MDX files:
+1. Velite detects the change and rebuilds `.velite/`
+2. Next.js picks up the new content immediately
+
+### Other Commands
+
+```bash
+# Build for production (Velite + Next.js)
 pnpm build
 
-# Rebuild Velite content only
+# Rebuild Velite content only (one-time)
 npx velite build
 
 # Check for lint errors
 pnpm lint
 ```
 
+### Why Two Terminals?
+
+Next.js with Turbopack caches module imports aggressively. Running Velite's watcher separately ensures:
+- Immediate content updates during development
+- Proper cache invalidation when MDX files change
+- Better error reporting if content validation fails
+
 ### How Velite Works
 
-1. On `pnpm dev` or `pnpm build`, Velite processes all `.mdx` files in `/content/`
+1. Velite processes all `.mdx` files in `/content/`
 2. It validates frontmatter against the schema in `velite.config.ts`
 3. Generates TypeScript types in `.velite/` directory
 4. Content is available via `import { posts } from "@/.velite"`
@@ -292,7 +316,8 @@ Each post automatically generates:
 1. Check frontmatter syntax (YAML is whitespace-sensitive)
 2. Ensure `slug` is unique
 3. Run `npx velite build` to see validation errors
-4. Restart dev server: `pnpm dev`
+4. Make sure `pnpm dev:content` is running in a second terminal
+5. If still not working, restart both terminals
 
 ### Build errors?
 
