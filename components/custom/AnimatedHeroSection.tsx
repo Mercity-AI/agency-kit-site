@@ -10,6 +10,12 @@ import { Calendar, Clock } from "lucide-react";
 import { Suspense, useRef } from "react";
 import { BackButton } from "./BackButton";
 
+interface Author {
+  name: string;
+  image?: string;
+  role?: string;
+}
+
 interface AnimatedHeroSectionProps {
   post: {
     metadata: {
@@ -18,7 +24,9 @@ interface AnimatedHeroSectionProps {
       publishedAt?: string;
       image?: string;
       tag?: string[];
-      [key: string]: any; // Allow additional properties from frontmatter
+      authors?: Author[];
+      readingTime?: number;
+      [key: string]: unknown;
     };
   };
 }
@@ -62,6 +70,8 @@ export function AnimatedHeroSection({ post }: AnimatedHeroSectionProps) {
     };
   }, []);
 
+  const readingTime = post.metadata.readingTime || 5;
+
   return (
     <section
       ref={heroRef}
@@ -93,7 +103,7 @@ export function AnimatedHeroSection({ post }: AnimatedHeroSectionProps) {
           <div className="hero-content-item mb-4 flex items-center justify-center gap-6 text-sm text-white/80">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              <span>5 min read</span>
+              <span>{readingTime} min read</span>
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
@@ -115,6 +125,38 @@ export function AnimatedHeroSection({ post }: AnimatedHeroSectionProps) {
             </p>
           )}
 
+          {/* Authors */}
+          {post.metadata.authors && post.metadata.authors.length > 0 && (
+            <div className="hero-content-item flex justify-center items-center gap-4 mb-4">
+              <div className="flex -space-x-2">
+                {post.metadata.authors.map((author, index) => (
+                  <div key={index} className="relative">
+                    {author.image ? (
+                      <img
+                        src={author.image}
+                        alt={author.name}
+                        className="h-10 w-10 rounded-full border-2 border-white object-cover"
+                      />
+                    ) : (
+                      <div className="h-10 w-10 rounded-full border-2 border-white bg-white/20 flex items-center justify-center text-white font-medium">
+                        {author.name.charAt(0)}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="text-left text-white/90">
+                <p className="text-sm font-medium">
+                  {post.metadata.authors.map((a) => a.name).join(", ")}
+                </p>
+                {post.metadata.authors.length === 1 && post.metadata.authors[0].role && (
+                  <p className="text-xs text-white/70">{post.metadata.authors[0].role}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Tags */}
           {post.metadata.tag && Array.isArray(post.metadata.tag) && (
             <div className="hero-content-item flex justify-center gap-2">
               {post.metadata.tag.map((tag: string, index: number) => (

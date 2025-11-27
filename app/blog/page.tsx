@@ -7,104 +7,20 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger, SplitText } from "gsap/all";
 import Link from "next/link";
-import { useRef, useState } from "react";
-
-// Static blog data
-const blogPosts = [
-  {
-    id: 1,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "AI Strategy",
-    slug: "optimize-lora-qlora",
-    isTopPick: true,
-  },
-  {
-    id: 2,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "SaaS",
-    slug: "optimize-lora-qlora",
-    isTopPick: true,
-  },
-  {
-    id: 3,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "AI",
-    slug: "optimize-lora-qlora",
-    isTopPick: true,
-  },
-  {
-    id: 4,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "Mobile",
-    slug: "optimize-lora-qlora",
-    isTopPick: false,
-  },
-  {
-    id: 5,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "Optimation",
-    slug: "optimize-lora-qlora",
-    isTopPick: false,
-  },
-  {
-    id: 6,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "AI Strategy",
-    slug: "optimize-lora-qlora",
-    isTopPick: false,
-  },
-  {
-    id: 7,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "AI Strategy",
-    slug: "optimize-lora-qlora",
-    isTopPick: false,
-  },
-  {
-    id: 8,
-    title: "Enhancing Model Performance: The Impact of Fine-tuning with LoRA & QLoRA",
-    excerpt:
-      "Explore how artificial intelligence is transforming modern business operations and what it means for your company's future.",
-    image: "https://res.cloudinary.com/dieth2xb3/image/upload/v1755804235/aaaimage_zbypst.png",
-    date: "Aug 16, 2025",
-    tag: "AI Strategy",
-    slug: "optimize-lora-qlora",
-    isTopPick: false,
-  },
-];
-
-const blogTags = ["All", "AI Strategy", "ML Engineering", "LLM Development"];
+import { useRef, useState, useMemo } from "react";
+import { posts } from "@/.velite";
 
 // Register ScrollTrigger plugin
 gsap.registerPlugin(ScrollTrigger);
+
+// Sort posts by date (newest first)
+const sortedPosts = [...posts].sort(
+  (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+);
+
+// Extract unique tags from all posts
+const allTags = Array.from(new Set(sortedPosts.flatMap((post) => post.tags)));
+const blogTags = ["All", ...allTags];
 
 function BlogPage() {
   const [selectedTag, setSelectedTag] = useState("All");
@@ -113,12 +29,14 @@ function BlogPage() {
   const blogGridRef = useRef(null);
 
   // Filter blog posts based on selected tag
-  const filteredPosts =
-    selectedTag === "All"
-      ? blogPosts.filter((post) => !post.isTopPick)
-      : blogPosts.filter((post) => !post.isTopPick && post.tag === selectedTag);
-
-  const topPicks = blogPosts.filter((post) => post.isTopPick);
+  const { topPicks, filteredPosts } = useMemo(() => {
+    const tops = sortedPosts.filter((post) => post.isTopPick);
+    const filtered =
+      selectedTag === "All"
+        ? sortedPosts.filter((post) => !post.isTopPick)
+        : sortedPosts.filter((post) => !post.isTopPick && post.tags.includes(selectedTag));
+    return { topPicks: tops, filteredPosts: filtered };
+  }, [selectedTag]);
 
   useGSAP(() => {
     // Hero section animation
@@ -164,6 +82,15 @@ function BlogPage() {
     };
   }, []);
 
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
   return (
     <div className="min-h-screen w-full">
       <main id="main-content" role="main">
@@ -196,67 +123,73 @@ function BlogPage() {
           </section>
 
           {/* Top Picks Section */}
-          <section
-            ref={topPicksRef}
-            className="mb-16"
-            role="region"
-            aria-labelledby="top-picks-heading"
-          >
-            <div className="mb-8">
-              <h2 id="top-picks-heading" className="text-h2 text-text-heading font-semibold mb-2">
-                Top Picks
-              </h2>
-              <div className="h-px bg-border"></div>
-            </div>
+          {topPicks.length > 0 && (
+            <section
+              ref={topPicksRef}
+              className="mb-16"
+              role="region"
+              aria-labelledby="top-picks-heading"
+            >
+              <div className="mb-8">
+                <h2 id="top-picks-heading" className="text-h2 text-text-heading font-semibold mb-2">
+                  Top Picks
+                </h2>
+                <div className="h-px bg-border"></div>
+              </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {topPicks.map((post, index) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="group cursor-pointer space-y-4 block"
-                  role="article"
-                  aria-labelledby={`top-pick-title-${post.id}`}
-                  aria-describedby={`top-pick-excerpt-${post.id}`}
-                >
-                  <div className="aspect-video overflow-hidden rounded-lg bg-muted">
-                    <img
-                      src={post.image}
-                      alt={`${post.title} - Featured image`}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading={index < 2 ? "eager" : "lazy"}
-                      decoding={index < 2 ? "sync" : "async"}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <h3
-                      id={`top-pick-title-${post.id}`}
-                      className="text-h5 text-text-heading font-medium leading-tight group-hover:text-primary transition-colors"
-                    >
-                      {post.title}
-                    </h3>
-
-                    <div className="flex items-center gap-3 text-sm text-label">
-                      <time dateTime="2025-08-16" className="font-medium">
-                        {post.date}
-                      </time>
-                      <Badge variant="secondary" className="text-xs">
-                        {post.tag}
-                      </Badge>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {topPicks.map((post, index) => (
+                  <Link
+                    key={post.slug}
+                    href={post.permalink}
+                    className="group cursor-pointer space-y-4 block"
+                    role="article"
+                    aria-labelledby={`top-pick-title-${post.slug}`}
+                    aria-describedby={`top-pick-excerpt-${post.slug}`}
+                  >
+                    <div className="aspect-video overflow-hidden rounded-lg bg-muted">
+                      {post.image && (
+                        <img
+                          src={post.image}
+                          alt={`${post.title} - Featured image`}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          loading={index < 2 ? "eager" : "lazy"}
+                          decoding={index < 2 ? "sync" : "async"}
+                        />
+                      )}
                     </div>
 
-                    <p
-                      id={`top-pick-excerpt-${post.id}`}
-                      className="text-caption text-label line-clamp-2"
-                    >
-                      {post.excerpt}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
+                    <div className="space-y-2">
+                      <h3
+                        id={`top-pick-title-${post.slug}`}
+                        className="text-h5 text-text-heading font-medium leading-tight group-hover:text-primary transition-colors"
+                      >
+                        {post.title}
+                      </h3>
+
+                      <div className="flex items-center gap-3 text-sm text-label">
+                        <time dateTime={post.publishedAt} className="font-medium">
+                          {formatDate(post.publishedAt)}
+                        </time>
+                        {post.tags[0] && (
+                          <Badge variant="secondary" className="text-xs">
+                            {post.tags[0]}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <p
+                        id={`top-pick-excerpt-${post.slug}`}
+                        className="text-caption text-label line-clamp-2"
+                      >
+                        {post.summary}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Research/Blogs Section */}
           <section
@@ -309,45 +242,49 @@ function BlogPage() {
             >
               {filteredPosts.map((post, index) => (
                 <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
+                  key={post.slug}
+                  href={post.permalink}
                   className="blog-card group cursor-pointer space-y-4 block"
                   role="article"
-                  aria-labelledby={`blog-title-${post.id}`}
-                  aria-describedby={`blog-excerpt-${post.id}`}
+                  aria-labelledby={`blog-title-${post.slug}`}
+                  aria-describedby={`blog-excerpt-${post.slug}`}
                 >
                   <div className="aspect-video overflow-hidden rounded-lg bg-muted">
-                    <img
-                      src={post.image}
-                      alt={`${post.title} - Featured image`}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading={index < 3 ? "eager" : "lazy"}
-                      decoding={index < 3 ? "sync" : "async"}
-                    />
+                    {post.image && (
+                      <img
+                        src={post.image}
+                        alt={`${post.title} - Featured image`}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading={index < 3 ? "eager" : "lazy"}
+                        decoding={index < 3 ? "sync" : "async"}
+                      />
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <h3
-                      id={`blog-title-${post.id}`}
+                      id={`blog-title-${post.slug}`}
                       className="text-h5 text-text-heading font-medium leading-tight group-hover:text-primary transition-colors"
                     >
                       {post.title}
                     </h3>
 
                     <div className="flex items-center gap-3 text-sm text-label">
-                      <time dateTime="2025-08-16" className="font-medium">
-                        {post.date}
+                      <time dateTime={post.publishedAt} className="font-medium">
+                        {formatDate(post.publishedAt)}
                       </time>
-                      <Badge variant="secondary" className="text-xs">
-                        {post.tag}
-                      </Badge>
+                      {post.tags[0] && (
+                        <Badge variant="secondary" className="text-xs">
+                          {post.tags[0]}
+                        </Badge>
+                      )}
                     </div>
 
                     <p
-                      id={`blog-excerpt-${post.id}`}
+                      id={`blog-excerpt-${post.slug}`}
                       className="text-caption text-label line-clamp-2"
                     >
-                      {post.excerpt}
+                      {post.summary}
                     </p>
                   </div>
                 </Link>

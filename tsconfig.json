@@ -26,6 +26,9 @@
       ],
       "@/*": [
         "./*"
+      ],
+      "@/.velite": [
+        "./.velite"
       ]
     },
     "incremental": true,
